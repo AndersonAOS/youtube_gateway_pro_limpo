@@ -1,5 +1,6 @@
 name: Build Android APK
 
+
 on:
   push:
     tags:
@@ -161,3 +162,4 @@ jobs:
         with:
           files: ${{ inputs.project_dir || '.' }}/dist_apk/*.apk
           generate_release_notes: true
+
