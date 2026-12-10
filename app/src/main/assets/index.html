@@ -1,0 +1,1532 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="text-scale" content="scale">
+  <meta name="description" content="YouTube Gateway Pro — Portal de busca e acesso rápido e acessível ao YouTube sem dependências externas.">
+  <title>YouTube Gateway Pro — Portal de Busca Acessível</title>
+
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM — DARK THEME
+       ========================================================================== */
+    :root {
+      color-scheme: dark;
+
+      --color-bg: #0b1020;
+      --color-surface: #151d2e;
+      --color-surface-hover: #202c40;
+      --color-border: #2d3a50;
+      --color-text: #e8eef8;
+      --color-text-muted: #9aa9bf;
+
+      --color-primary: #38bdf8;
+      --color-primary-hover: #0ea5e9;
+      --color-primary-contrast: #07111f;
+
+      --color-accent: #ef4444;
+      --color-accent-hover: #dc2626;
+
+      --color-error-bg: #35151d;
+      --color-error-border: #fb7185;
+      --color-error-text: #fda4af;
+
+      --color-focus-ring: #38bdf8;
+
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+
+      --font-size-sm: clamp(0.875rem, 0.8rem + 0.375vw, 1rem);
+      --font-size-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --font-size-lg: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --font-size-xl: clamp(1.75rem, 1.4rem + 1.25vw, 2.25rem);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+      --max-width-content: 1100px;
+    }
+
+    /* RESET */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+      min-height: 100%;
+      background: var(--color-bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      line-height: 1.6;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ACESSIBILIDADE */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* O link só aparece quando recebe foco */
+    .skip-link {
+      position: fixed;
+      top: max(1rem, env(safe-area-inset-top));
+      left: max(1rem, env(safe-area-inset-left));
+      z-index: 9999;
+      background: var(--color-primary);
+      color: var(--color-primary-contrast);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-md);
+      transform: translateY(calc(-100% - 2rem));
+      transition: transform 0.18s ease;
+    }
+
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 3px solid var(--color-focus-ring);
+      outline-offset: 3px;
+    }
+
+    :where(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+      outline: 3px solid var(--color-focus-ring);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       ESTRUTURA
+       ========================================================================== */
+    .site-header {
+      background-color: rgba(21, 29, 46, 0.94);
+      border-bottom: 1px solid var(--color-border);
+      padding-block: 1.25rem;
+      padding-inline: 1.5rem;
+      position: relative;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .header-container {
+      max-width: var(--max-width-content);
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .logo-icon {
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .main-title {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .main-layout {
+      max-width: var(--max-width-content);
+      width: 100%;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+      padding-block: 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* ==========================================================================
+       BOTÕES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      padding-inline: 1.25rem;
+      padding-block: 0.625rem;
+      font-family: inherit;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease,
+        border-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: var(--color-primary-contrast);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-surface-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--color-surface-hover);
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
+    .btn-danger:hover {
+      background-color: var(--color-accent);
+      color: #ffffff;
+    }
+
+    .btn-icon {
+      padding: 0.5rem;
+      border-radius: 50%;
+    }
+
+    /* ==========================================================================
+       FORMULÁRIO
+       ========================================================================== */
+    .search-card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: var(--font-size-base);
+    }
+
+    .form-hint {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      min-block-size: 48px;
+      padding-inline: 1rem;
+      padding-block: 0.75rem;
+      font-family: inherit;
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+      background-color: #0d1525;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-input::placeholder {
+      color: #718096;
+      opacity: 1;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
+    :is(.form-input:user-invalid, .form-input[aria-invalid="true"]) {
+      border-color: var(--color-error-border);
+      background-color: var(--color-error-bg);
+    }
+
+    .error-message {
+      display: none;
+      font-size: var(--font-size-sm);
+      color: var(--color-error-text);
+      font-weight: 500;
+    }
+
+    :is(.form-input:user-invalid, .form-input[aria-invalid="true"]) ~ .error-message {
+      display: block;
+    }
+
+    .mode-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-block-start: 0.5rem;
+    }
+
+    .radio-label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-size: var(--font-size-sm);
+      user-select: none;
+    }
+
+    .radio-label input[type="radio"] {
+      accent-color: var(--color-primary);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* ==========================================================================
+       HISTÓRICO
+       ========================================================================== */
+    .history-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .section-title {
+      font-size: var(--font-size-base);
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-inline: 0.875rem;
+      padding-block: 0.375rem;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 9999px;
+      font-size: var(--font-size-sm);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+
+    .chip:hover {
+      background-color: var(--color-surface-hover);
+      border-color: var(--color-primary);
+    }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chip-remove:hover {
+      color: var(--color-accent);
+    }
+
+    /* ==========================================================================
+       RESULTADOS
+       ========================================================================== */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .video-card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-width: 0;
+    }
+
+    .video-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .thumb-wrapper {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: var(--color-surface-hover);
+      overflow: hidden;
+    }
+
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .video-title {
+      font-size: var(--font-size-base);
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-clamp: 2;
+      overflow: hidden;
+    }
+
+    .video-channel {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .video-actions {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* ==========================================================================
+       MODAIS
+       ========================================================================== */
+    dialog {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      padding: 1.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      max-width: 600px;
+      width: calc(100% - 2rem);
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      box-shadow: var(--shadow-md);
+    }
+
+    dialog::backdrop {
+      background-color: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .dialog-title {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .player-dialog {
+      max-width: 900px;
+      padding: 1.25rem;
+    }
+
+    .iframe-container {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background-color: #000000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .iframe-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* RODAPÉ */
+    .site-footer {
+      margin-top: auto;
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding-block: 1.5rem;
+      padding-inline: 1.5rem;
+      text-align: center;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .footer-container {
+      max-width: var(--max-width-content);
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDADE — TABLETS E CELULARES
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .main-layout {
+        padding-inline: 1rem;
+        padding-block: 1.5rem;
+        gap: 1.5rem;
+      }
+
+      .site-header {
+        padding-inline: 1rem;
+      }
+
+      .search-card {
+        padding: 1.25rem;
+      }
+
+      .results-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .site-header {
+        padding-block: 1rem;
+      }
+
+      .header-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.85rem;
+      }
+
+      .logo-group {
+        justify-content: center;
+      }
+
+      .main-title {
+        font-size: 1.25rem;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions .btn {
+        width: 100%;
+      }
+
+      .main-layout {
+        padding-inline: 0.875rem;
+        padding-block: 1rem;
+        gap: 1.25rem;
+      }
+
+      .search-card {
+        padding: 1rem;
+        border-radius: 12px;
+      }
+
+      .search-form {
+        gap: 1rem;
+      }
+
+      .mode-selector {
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .form-actions {
+        width: 100%;
+      }
+
+      .form-actions > .btn {
+        flex: 1;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .section-header {
+        align-items: flex-start;
+      }
+
+      .site-footer {
+        padding-inline: 1rem;
+        padding-block: 1.25rem;
+      }
+
+      dialog {
+        width: calc(100% - 1rem);
+        max-height: calc(100dvh - 1rem);
+        padding: 1rem;
+        border-radius: 12px;
+      }
+
+      .player-dialog {
+        padding: 0.75rem;
+      }
+
+      .player-dialog .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .player-dialog .form-actions > * {
+        width: 100%;
+      }
+
+      .dialog-header {
+        margin-bottom: 1rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .main-title {
+        font-size: 1.1rem;
+      }
+
+      .search-card {
+        padding: 0.85rem;
+      }
+
+      .btn {
+        padding-inline: 0.85rem;
+      }
+
+      .form-input {
+        font-size: 16px;
+      }
+    }
+
+    /* Compatibilidade com dispositivos sem suporte a dvh */
+    @supports not (height: 100dvh) {
+      body {
+        min-height: 100vh;
+      }
+
+      dialog {
+        max-height: calc(100vh - 2rem);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Skip link para navegação por teclado -->
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- CABEÇALHO -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="logo-group">
+        <svg class="logo-icon" width="32" height="32" viewBox="0 0 24 24"
+          fill="currentColor" aria-hidden="true">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+        <h1 class="main-title">YouTube Gateway Pro</h1>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-open-settings" class="btn btn-secondary"
+          type="button" aria-haspopup="dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Configurações API</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main id="main-content" class="main-layout">
+
+    <section class="search-card" aria-labelledby="search-card-heading">
+      <h2 id="search-card-heading" class="visually-hidden">Formulário de Pesquisa</h2>
+
+      <form id="search-form" class="search-form" novalidate>
+        <div class="form-group">
+          <label for="search-query" class="form-label">
+            O que você deseja buscar no YouTube?
+          </label>
+
+          <span id="search-hint" class="form-hint">
+            Digite palavras-chave, título de vídeo ou nome de canal.
+          </span>
+
+          <div class="input-wrapper">
+            <input
+              type="search"
+              id="search-query"
+              name="q"
+              class="form-input"
+              placeholder="Ex: tutorial kotlin android, música lo-fi..."
+              required
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-describedby="search-hint search-error-msg"
+            >
+          </div>
+
+          <span id="search-error-msg" class="error-message">
+            Por favor, digite um termo para buscar.
+          </span>
+        </div>
+
+        <div class="mode-selector">
+          <label class="radio-label">
+            <input type="radio" name="search_mode" value="direct" checked>
+            <span>Abrir busca diretamente no YouTube (Padrão sem chave)</span>
+          </label>
+
+          <label class="radio-label">
+            <input type="radio" name="search_mode" value="api">
+            <span>Buscar na página (Requer API Key do YouTube Data API v3)</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span id="btn-submit-text">Executar Busca</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section id="history-section" class="history-section"
+      aria-labelledby="history-heading" hidden>
+      <div class="section-header">
+        <h3 id="history-heading" class="section-title">Buscas Recentes</h3>
+
+        <button id="btn-clear-history" class="btn btn-outline"
+          type="button" style="min-block-size:36px; padding-block:0.25rem;">
+          Limpar Histórico
+        </button>
+      </div>
+
+      <div id="history-chips" class="chips-container"></div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section id="results-section" aria-labelledby="results-heading" hidden>
+      <div class="section-header" style="margin-bottom: 1rem;">
+        <h3 id="results-heading" class="section-title">
+          Resultados da Busca In-Page
+        </h3>
+        <span id="results-count" class="form-hint"></span>
+      </div>
+
+      <div id="results-grid" class="results-grid"></div>
+    </section>
+
+    <!-- ANÚNCIOS PARA LEITORES DE TELA -->
+    <div id="aria-announcer" class="visually-hidden"
+      aria-live="polite" aria-atomic="true"></div>
+
+  </main>
+
+  <!-- MODAL DE CONFIGURAÇÕES -->
+  <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h3 id="settings-dialog-title" class="dialog-title">
+        Configurações da API
+      </h3>
+
+      <button id="btn-close-settings"
+        class="btn btn-outline btn-icon"
+        type="button" aria-label="Fechar configurações">
+        <svg width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <p class="form-hint">
+        Para exibir resultados diretamente dentro desta página sem ser
+        redirecionado ao site do YouTube, insira sua chave pessoal da
+        <strong>YouTube Data API v3</strong>.
+      </p>
+
+      <div class="form-group">
+        <label for="api-key-input" class="form-label">
+          Chave de API (YouTube Data API v3)
+        </label>
+
+        <input type="password" id="api-key-input"
+          class="form-input" placeholder="AIzaSy..." autocomplete="off">
+
+        <span class="form-hint">
+          Sua chave é armazenada exclusivamente de forma local no seu navegador.
+        </span>
+      </div>
+
+      <div class="form-actions">
+        <button id="btn-remove-key" class="btn btn-danger" type="button">
+          Remover Chave
+        </button>
+
+        <button id="btn-save-key" class="btn btn-primary" type="button">
+          Salvar Configuração
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL DO PLAYER -->
+  <dialog id="player-dialog" class="player-dialog"
+    aria-labelledby="player-dialog-title">
+
+    <div class="dialog-header">
+      <h3 id="player-dialog-title" class="dialog-title">
+        Visualização de Vídeo
+      </h3>
+
+      <button id="btn-close-player"
+        class="btn btn-outline btn-icon"
+        type="button" aria-label="Fechar player de vídeo">
+        <svg width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="iframe-container">
+        <iframe id="youtube-iframe"
+          title="Player de vídeo do YouTube"
+          allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+        </iframe>
+      </div>
+
+      <div class="form-actions" style="justify-content: space-between;">
+        <a id="player-external-link" href="#"
+          target="_blank" rel="noopener noreferrer"
+          class="btn btn-secondary">
+          Abrir diretamente no YouTube ↗
+        </a>
+
+        <button id="btn-close-player-bottom"
+          class="btn btn-outline" type="button">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- RODAPÉ -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <p>
+        YouTube Gateway Pro &copy; 2026 — Construído segundo as normas
+        <strong>Google Chrome Modern Web Guidance</strong>.
+      </p>
+
+      <p>
+        Desenvolvido para máxima acessibilidade, alto desempenho
+        e consumo zero de servidor local.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       JAVASCRIPT VANILLA
+       ========================================================================== -->
+  <script>
+    "use strict";
+
+    (function () {
+      // ESTADO DA APLICAÇÃO & CACHE
+      const STORAGE_KEYS = {
+        API_KEY: "yt_gateway_api_key",
+        HISTORY: "yt_gateway_history",
+        MODE: "yt_gateway_mode"
+      };
+
+      let currentAbortController = null;
+
+      // ELEMENTOS DO DOM
+      const searchForm = document.getElementById("search-form");
+      const searchInput = document.getElementById("search-query");
+      const searchErrorMsg = document.getElementById("search-error-msg");
+      const announcer = document.getElementById("aria-announcer");
+      const historySection = document.getElementById("history-section");
+      const historyChips = document.getElementById("history-chips");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+      const resultsSection = document.getElementById("results-section");
+      const resultsGrid = document.getElementById("results-grid");
+      const resultsCount = document.getElementById("results-count");
+
+      // MODAIS
+      const settingsDialog = document.getElementById("settings-dialog");
+      const btnOpenSettings = document.getElementById("btn-open-settings");
+      const btnCloseSettings = document.getElementById("btn-close-settings");
+      const apiKeyInput = document.getElementById("api-key-input");
+      const btnSaveKey = document.getElementById("btn-save-key");
+      const btnRemoveKey = document.getElementById("btn-remove-key");
+
+      const playerDialog = document.getElementById("player-dialog");
+      const btnClosePlayer = document.getElementById("btn-close-player");
+      const btnClosePlayerBottom = document.getElementById("btn-close-player-bottom");
+      const youtubeIframe = document.getElementById("youtube-iframe");
+      const playerExternalLink = document.getElementById("player-external-link");
+
+      // ARMAZENAMENTO SEGURO
+      function getStorageItem(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          console.warn("[STORAGE] Acesso ao localStorage bloqueado pelo navegador:", e);
+          return null;
+        }
+      }
+
+      function setStorageItem(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {
+          console.warn("[STORAGE] Erro ao gravar no localStorage:", e);
+        }
+      }
+
+      function removeStorageItem(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {
+          console.warn("[STORAGE] Erro ao remover do localStorage:", e);
+        }
+      }
+
+      function announceToScreenReader(message) {
+        if (announcer) {
+          announcer.textContent = "";
+          setTimeout(() => {
+            announcer.textContent = message;
+          }, 50);
+        }
+      }
+
+      // VALIDAÇÃO
+      function syncInputValidity(inputEl) {
+        if (!inputEl) return;
+
+        const isUserInvalid =
+          inputEl.matches(":user-invalid") ||
+          (inputEl.value.trim() === "" &&
+            inputEl.hasAttribute("data-touched"));
+
+        if (isUserInvalid) {
+          inputEl.setAttribute("aria-invalid", "true");
+        } else {
+          inputEl.setAttribute("aria-invalid", "false");
+        }
+      }
+
+      searchInput.addEventListener("blur", function () {
+        this.setAttribute("data-touched", "true");
+        syncInputValidity(this);
+      });
+
+      searchInput.addEventListener("input", function () {
+        if (this.getAttribute("aria-invalid") === "true") {
+          syncInputValidity(this);
+        }
+      });
+
+      // HISTÓRICO LOCAL
+      function loadHistory() {
+        const raw = getStorageItem(STORAGE_KEYS.HISTORY);
+        if (!raw) return [];
+
+        try {
+          return JSON.parse(raw) || [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistoryItem(query) {
+        const q = query.trim();
+        if (!q) return;
+
+        let history = loadHistory();
+
+        history = history.filter(
+          item => item.toLowerCase() !== q.toLowerCase()
+        );
+
+        history.unshift(q);
+
+        if (history.length > 8) {
+          history = history.slice(0, 8);
+        }
+
+        setStorageItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const history = loadHistory();
+
+        while (historyChips.firstChild) {
+          historyChips.removeChild(historyChips.firstChild);
+        }
+
+        if (history.length === 0) {
+          historySection.hidden = true;
+          return;
+        }
+
+        historySection.hidden = false;
+
+        history.forEach(item => {
+          const chip = document.createElement("div");
+          chip.className = "chip";
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = item;
+          chip.appendChild(labelSpan);
+
+          chip.addEventListener("click", function (e) {
+            if (e.target.classList.contains("chip-remove")) return;
+
+            searchInput.value = item;
+            searchInput.focus();
+
+            searchForm.dispatchEvent(
+              new Event("submit", { cancelable: true })
+            );
+          });
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "chip-remove";
+          removeBtn.textContent = "×";
+          removeBtn.setAttribute(
+            "aria-label",
+            `Remover ${item} do histórico`
+          );
+
+          removeBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            removeHistoryItem(item);
+          });
+
+          chip.appendChild(removeBtn);
+          historyChips.appendChild(chip);
+        });
+      }
+
+      function removeHistoryItem(query) {
+        let history = loadHistory();
+
+        history = history.filter(
+          item => item.toLowerCase() !== query.toLowerCase()
+        );
+
+        setStorageItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+        renderHistory();
+
+        announceToScreenReader(
+          `Item "${query}" removido do histórico.`
+        );
+      }
+
+      btnClearHistory.addEventListener("click", function () {
+        removeStorageItem(STORAGE_KEYS.HISTORY);
+        renderHistory();
+
+        announceToScreenReader(
+          "Histórico de buscas limpo com sucesso."
+        );
+      });
+
+      // CONFIGURAÇÕES DA API
+      btnOpenSettings.addEventListener("click", function () {
+        const key = getStorageItem(STORAGE_KEYS.API_KEY) || "";
+        apiKeyInput.value = key;
+        settingsDialog.showModal();
+      });
+
+      btnCloseSettings.addEventListener("click", function () {
+        settingsDialog.close();
+      });
+
+      btnSaveKey.addEventListener("click", function () {
+        const val = apiKeyInput.value.trim();
+
+        if (val) {
+          setStorageItem(STORAGE_KEYS.API_KEY, val);
+          announceToScreenReader("Chave de API salva localmente.");
+        } else {
+          removeStorageItem(STORAGE_KEYS.API_KEY);
+          announceToScreenReader("Chave de API removida.");
+        }
+
+        settingsDialog.close();
+      });
+
+      btnRemoveKey.addEventListener("click", function () {
+        removeStorageItem(STORAGE_KEYS.API_KEY);
+        apiKeyInput.value = "";
+
+        announceToScreenReader("Chave de API removida.");
+        settingsDialog.close();
+      });
+
+      // PLAYER DE VÍDEO
+      function openPlayer(videoId, videoTitle) {
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+          announceToScreenReader("ID de vídeo inválido.");
+          return;
+        }
+
+        const embedUrl =
+          `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+
+        const watchUrl =
+          `https://www.youtube.com/watch?v=${videoId}`;
+
+        youtubeIframe.src = embedUrl;
+        playerExternalLink.href = watchUrl;
+
+        document.getElementById("player-dialog-title").textContent =
+          videoTitle || "Visualização de Vídeo";
+
+        playerDialog.showModal();
+
+        announceToScreenReader(`Tocando vídeo: ${videoTitle}`);
+      }
+
+      function closePlayer() {
+        youtubeIframe.src = "";
+        playerDialog.close();
+      }
+
+      btnClosePlayer.addEventListener("click", closePlayer);
+      btnClosePlayerBottom.addEventListener("click", closePlayer);
+
+      playerDialog.addEventListener("close", function () {
+        youtubeIframe.src = "";
+      });
+
+      // BUSCAS
+      searchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const query = searchInput.value.trim();
+
+        if (!query) {
+          searchInput.setAttribute("data-touched", "true");
+          syncInputValidity(searchInput);
+
+          announceToScreenReader(
+            "Erro: Digite um termo de busca válido."
+          );
+
+          searchInput.focus();
+          return;
+        }
+
+        saveHistoryItem(query);
+
+        const mode = searchForm.elements["search_mode"].value;
+
+        if (mode === "direct") {
+          const ytUrl = new URL("https://www.youtube.com/results");
+
+          ytUrl.searchParams.set("search_query", query);
+
+          announceToScreenReader(
+            `Redirecionando para o YouTube com a busca por ${query}...`
+          );
+
+          window.open(
+            ytUrl.toString(),
+            "_blank",
+            "noopener,noreferrer"
+          );
+        } else {
+          executeApiSearch(query);
+        }
+      });
+
+      // BUSCA PELA YOUTUBE DATA API V3
+      async function executeApiSearch(query) {
+        const apiKey = getStorageItem(STORAGE_KEYS.API_KEY);
+
+        if (!apiKey) {
+          announceToScreenReader(
+            "Nenhuma chave de API encontrada. Por favor, configure sua chave primeiro."
+          );
+
+          apiKeyInput.value = "";
+          settingsDialog.showModal();
+          return;
+        }
+
+        if (currentAbortController) {
+          currentAbortController.abort();
+        }
+
+        currentAbortController = new AbortController();
+
+        while (resultsGrid.firstChild) {
+          resultsGrid.removeChild(resultsGrid.firstChild);
+        }
+
+        resultsSection.hidden = false;
+        resultsCount.textContent = "Carregando resultados...";
+
+        announceToScreenReader(
+          "Carregando resultados da busca na API do YouTube..."
+        );
+
+        try {
+          const apiUrl = new URL(
+            "https://www.googleapis.com/youtube/v3/search"
+          );
+
+          apiUrl.searchParams.set("part", "snippet");
+          apiUrl.searchParams.set("maxResults", "12");
+          apiUrl.searchParams.set("q", query);
+          apiUrl.searchParams.set("type", "video");
+          apiUrl.searchParams.set("key", apiKey);
+
+          const response = await fetch(apiUrl.toString(), {
+            signal: currentAbortController.signal
+          });
+
+          if (!response.ok) {
+            if (response.status === 403) {
+              throw new Error(
+                "Cota da API excedida ou chave inválida."
+              );
+            }
+
+            throw new Error(
+              `Erro na requisição da API (HTTP ${response.status})`
+            );
+          }
+
+          const data = await response.json();
+          renderApiResults(data.items || []);
+
+        } catch (err) {
+          if (err.name === "AbortError") return;
+
+          console.error("[API ERROR]", err);
+
+          resultsCount.textContent = `Erro: ${err.message}`;
+
+          announceToScreenReader(
+            `Falha ao buscar vídeos: ${err.message}`
+          );
+
+        } finally {
+          currentAbortController = null;
+        }
+      }
+
+      // RENDERIZAÇÃO DOS RESULTADOS
+      function renderApiResults(items) {
+        while (resultsGrid.firstChild) {
+          resultsGrid.removeChild(resultsGrid.firstChild);
+        }
+
+        if (items.length === 0) {
+          resultsCount.textContent = "Nenhum vídeo encontrado.";
+
+          announceToScreenReader(
+            "Nenhum vídeo foi encontrado para essa busca."
+          );
+
+          return;
+        }
+
+        resultsCount.textContent =
+          `${items.length} vídeos encontrados.`;
+
+        announceToScreenReader(
+          `${items.length} vídeos carregados na página.`
+        );
+
+        items.forEach(item => {
+          const videoId = item.id?.videoId;
+          const snippet = item.snippet;
+
+          if (!videoId || !snippet) return;
+
+          const card = document.createElement("article");
+          card.className = "video-card";
+
+          // MINIATURA
+          const thumbWrapper = document.createElement("div");
+          thumbWrapper.className = "thumb-wrapper";
+
+          const img = document.createElement("img");
+          img.className = "thumb-img";
+
+          img.src =
+            snippet.thumbnails?.high?.url ||
+            snippet.thumbnails?.medium?.url ||
+            "";
+
+          img.alt = `Miniatura do vídeo ${snippet.title}`;
+          img.loading = "lazy";
+
+          thumbWrapper.appendChild(img);
+
+          // CORPO DO CARD
+          const body = document.createElement("div");
+          body.className = "video-body";
+
+          const title = document.createElement("h4");
+          title.className = "video-title";
+          title.textContent = snippet.title;
+
+          const channel = document.createElement("span");
+          channel.className = "video-channel";
+          channel.textContent = snippet.channelTitle;
+
+          const actions = document.createElement("div");
+          actions.className = "video-actions";
+
+          // BOTÃO ASSISTIR
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "btn btn-primary";
+          playBtn.style.flex = "1";
+          playBtn.textContent = "Assistir";
+
+          playBtn.addEventListener("click", function () {
+            openPlayer(videoId, snippet.title);
+          });
+
+          // LINK EXTERNO
+          const extLink = document.createElement("a");
+
+          extLink.href =
+            `https://www.youtube.com/watch?v=${videoId}`;
+
+          extLink.target = "_blank";
+          extLink.rel = "noopener noreferrer";
+          extLink.className = "btn btn-outline btn-icon";
+
+          extLink.setAttribute(
+            "aria-label",
+            `Abrir ${snippet.title} externamente no YouTube`
+          );
+
+          // ÍCONE SVG
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg"
+          );
+
+          svg.setAttribute("width", "18");
+          svg.setAttribute("height", "18");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "2");
+          svg.setAttribute("aria-hidden", "true");
+
+          const path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path"
+          );
+
+          path.setAttribute(
+            "d",
+            "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"
+          );
+
+          svg.appendChild(path);
+          extLink.appendChild(svg);
+
+          actions.appendChild(playBtn);
+          actions.appendChild(extLink);
+
+          body.appendChild(title);
+          body.appendChild(channel);
+          body.appendChild(actions);
+
+          card.appendChild(thumbWrapper);
+          card.appendChild(body);
+
+          resultsGrid.appendChild(card);
+        });
+      }
+
+      // INICIALIZAÇÃO
+      document.addEventListener("DOMContentLoaded", function () {
+        renderHistory();
+      });
+
+    })();
+  </script>
+</body>
+</html>
